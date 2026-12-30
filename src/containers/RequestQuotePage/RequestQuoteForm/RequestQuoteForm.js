@@ -8,7 +8,12 @@ import { propTypes } from '../../../util/types.js';
 import * as validators from '../../../util/validators.js';
 
 // Import shared components
-import { FieldTextInput, Form, PrimaryButton } from '../../../components/index.js';
+import {
+  FieldTextInput,
+  Form,
+  PrimaryButton,
+  KeepItOnRewaNotice,
+} from '../../../components/index.js';
 
 import css from './RequestQuoteForm.module.css';
 
@@ -80,6 +85,8 @@ export const RequestQuoteForm = props => {
                 )}
               />
             </div>
+
+            <KeepItOnRewaNotice />
 
             <div className={submitButtonWrapperClassName}>
               <ErrorMessage error={requestQuoteError} />

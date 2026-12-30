@@ -1,0 +1,41 @@
+@import '../../styles/customMediaQueries.css';
+
+.root {
+  margin: 0 0 24px 0;
+  padding: 16px 18px;
+  border: 1px solid var(--marketplaceColor);
+  border-left-width: 4px;
+  border-radius: var(--borderRadiusMedium);
+  background-color: var(--colorWhite);
+
+  @media (--viewportMedium) {
+    padding: 20px 24px;
+  }
+}
+
+.title {
+  composes: h5 from global;
+  margin: 0 0 8px 0;
+  padding: 0;
+  color: var(--marketplaceColor);
+  font-weight: var(--fontWeightBold);
+}
+
+.text,
+.warning,
+.closing {
+  composes: textSmall from global;
+  margin: 0 0 8px 0;
+  padding: 0;
+  color: var(--colorGrey700);
+}
+
+.warning {
+  color: var(--colorGrey800);
+}
+
+.closing {
+  margin-bottom: 0;
+  color: var(--marketplaceColor);
+  font-weight: var(--fontWeightSemiBold);
+}

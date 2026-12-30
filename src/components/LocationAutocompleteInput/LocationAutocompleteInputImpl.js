@@ -316,6 +316,10 @@ class LocationAutocompleteInputImplementation extends Component {
           // Ignore if component already unmounted
           return;
         }
+        if (!place?.address && !place?.origin) {
+          // The Google Maps util returns (instead of throws) errors
+          throw place || new Error('Could not get place details');
+        }
         this.setState({ fetchingPlaceDetails: false });
         this.props.input.onChange({
           search: place.address,
@@ -328,8 +332,10 @@ class LocationAutocompleteInputImplementation extends Component {
         // eslint-disable-next-line no-console
         console.error(e);
         this.props.input.onChange({
-          ...this.props.input.value,
+          search: this.getGeocoder().getPredictionAddress(prediction) || '',
+          predictions: [],
           selectedPlace: null,
+          lookupFailed: true,
         });
       });
   }
@@ -364,8 +370,16 @@ class LocationAutocompleteInputImplementation extends Component {
     const onChange = this.props.input.onChange;
     this.setState({ fetchingPredictions: true });
 
-    return this.getGeocoder()
-      .getPlacePredictions(search, config.maps.search.countryLimit, config.localization.locale)
+    // The call is wrapped so that synchronous errors (e.g. the map library didn't load)
+    // end up in the catch block too.
+    return Promise.resolve()
+      .then(() =>
+        this.getGeocoder().getPlacePredictions(
+          search,
+          config.maps.search.countryLimit,
+          config.localization.locale
+        )
+      )
       .then(results => {
         const { search: currentSearch } = currentValue(this.props);
         this.setState({ fetchingPredictions: false });
@@ -381,8 +395,11 @@ class LocationAutocompleteInputImplementation extends Component {
         if (results.search === currentSearch) {
           onChange({
             search: results.search,
-            predictions: results.predictions,
+            predictions: results.predictions || [],
             selectedPlace: null,
+            // No list at all means that the request failed (an empty list means "no matches").
+            // Forms can use this flag to accept the typed text when the service is down.
+            ...(Array.isArray(results.predictions) ? {} : { lookupFailed: true }),
           });
         }
       })
@@ -394,6 +411,7 @@ class LocationAutocompleteInputImplementation extends Component {
         onChange({
           ...value,
           selectedPlace: null,
+          ...(value.search === search ? { lookupFailed: true } : {}),
         });
       });
   }

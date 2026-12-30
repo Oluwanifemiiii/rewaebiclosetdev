@@ -87,6 +87,18 @@
   }
 }
 
+.locationFallbackInfo {
+  composes: marketplaceTinyFontStyles from global;
+  color: var(--colorGrey700);
+  margin-top: -12px;
+  margin-bottom: 24px;
+
+  @media (--viewportMedium) {
+    margin-top: -20px;
+    margin-bottom: 32px;
+  }
+}
+
 .locationAutocompleteInput {
 }
 

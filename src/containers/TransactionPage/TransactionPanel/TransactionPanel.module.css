@@ -645,3 +645,11 @@
   margin: 8px 0 0 0;
   color: var(--colorFail);
 }
+
+.keepItOnRewaNotice {
+  margin: 24px 24px 16px 24px;
+
+  @media (--viewportMedium) {
+    margin: 32px 0 16px 0;
+  }
+}

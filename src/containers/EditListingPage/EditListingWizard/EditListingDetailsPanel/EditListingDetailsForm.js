@@ -16,7 +16,7 @@ import {
   required,
   composeValidators,
   autocompleteSearchRequired,
-  autocompletePlaceSelected,
+  autocompletePlaceSelectedOrTyped,
 } from '../../../../util/validators';
 
 // Import shared components
@@ -379,10 +379,7 @@ const EditListingDetailsForm = props => (
       // and the marketplace or listing currency.
       const isCompatibleCurrency = isManualSellerListing
         ? true
-        : isValidCurrencyForTransactionProcess(
-            transactionProcessAlias,
-            currencyToCheck
-          );
+        : isValidCurrencyForTransactionProcess(transactionProcessAlias, currencyToCheck);
 
       const maxLength60Message = maxLength(maxLengthMessage, TITLE_MAX_LENGTH);
 
@@ -484,12 +481,20 @@ const EditListingDetailsForm = props => (
                 autocompleteSearchRequired(
                   intl.formatMessage({ id: 'EditListingDetailsForm.locationRequired' })
                 ),
-                autocompletePlaceSelected(
+                autocompletePlaceSelectedOrTyped(
                   intl.formatMessage({ id: 'EditListingDetailsForm.locationNotRecognized' })
                 )
               )}
             />
           )}
+          {showListingFields &&
+          isCompatibleCurrency &&
+          values.location?.lookupFailed &&
+          values.location?.search?.trim() ? (
+            <p className={css.locationFallbackInfo} role="status">
+              <FormattedMessage id="EditListingDetailsForm.locationLookupFailed" />
+            </p>
+          ) : null}
 
           {showListingFields && isCompatibleCurrency && (
             <AddListingFields

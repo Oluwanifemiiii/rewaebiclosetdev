@@ -15,6 +15,7 @@ import {
   isFieldForListingType,
   pickCategoryFields,
 } from '../../../../util/fieldHelpers';
+import { isTypedLocationAllowed } from '../../../../util/validators';
 import { isBookingProcessAlias } from '../../../../transactions/transaction';
 
 // Import shared components
@@ -289,6 +290,11 @@ const getInitialLocation = (publicData, geolocation) => {
       selectedPlace: { address, origin: geolocation, region },
     };
   }
+  if (address) {
+    // Saved as plain text while Google's suggestions were unavailable. It stays valid until edited,
+    // so that the seller can still save changes to the other fields.
+    return { search: address, predictions: [], selectedPlace: null, savedAsTyped: true };
+  }
   const legacyText = publicData?.dressLocation || publicData?.dresslocation;
   return legacyText ? { search: legacyText, predictions: [], selectedPlace: null } : undefined;
 };
@@ -435,8 +441,11 @@ const EditListingDetailsPanel = props => {
               ...rest
             } = values;
 
-            // Selected Google Places result
-            const address = location?.selectedPlace?.address || null;
+            // Selected Google Places result, or the typed text if Google's suggestions failed
+            const isTypedLocation = isTypedLocationAllowed(location);
+            const address = isTypedLocation
+              ? location.search.trim()
+              : location?.selectedPlace?.address || null;
             const origin = location?.selectedPlace?.origin || null;
             // city / state / country from Google: the search Location filter groups listings by state
             const { city = null, state: region = null, country = null } =
@@ -482,7 +491,13 @@ const EditListingDetailsPanel = props => {
                 ...privateListingFields,
                 ...(legacyLocationIsPrivate ? legacyLocation : {}),
               },
-              ...(origin ? { geolocation: origin } : {}),
+              // Typed text has no coordinates: remove old ones, so that shipping and search
+              // don't keep using the previous place.
+              ...(origin
+                ? { geolocation: origin }
+                : isTypedLocation && geolocation
+                ? { geolocation: null }
+                : {}),
               ...setNoAvailabilityForUnbookableListings(transactionProcessAlias),
             };
 

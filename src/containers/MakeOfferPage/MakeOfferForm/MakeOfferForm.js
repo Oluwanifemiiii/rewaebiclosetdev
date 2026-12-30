@@ -18,6 +18,7 @@ import {
   Heading,
   NamedLink,
   PrimaryButton,
+  KeepItOnRewaNotice,
 } from '../../../components/index.js';
 
 import css from './MakeOfferForm.module.css';
@@ -194,6 +195,8 @@ export const MakeOfferForm = props => {
                 )}
               />
             </div>
+
+            <KeepItOnRewaNotice />
 
             <div className={submitButtonWrapperClassName}>
               <ErrorMessage error={makeOfferError} />

@@ -49,6 +49,7 @@ export { default as ExpandingTextarea } from './ExpandingTextarea/ExpandingTexta
 export { default as Form } from './Form/Form';
 export { default as KeyboardListener } from './KeyboardListener/KeyboardListener';
 export { default as LimitedAccessBanner } from './LimitedAccessBanner/LimitedAccessBanner';
+export { default as KeepItOnRewaNotice } from './KeepItOnRewaNotice/KeepItOnRewaNotice';
 export { default as Logo } from './Logo/Logo';
 export { default as NamedLink } from './NamedLink/NamedLink';
 export { default as NamedRedirect } from './NamedRedirect/NamedRedirect';

@@ -108,6 +108,23 @@ export const autocompletePlaceSelected = message => value => {
   return selectedPlaceIsValid ? VALID : message;
 };
 
+/**
+ * True if the location autocomplete value is plain text that can be accepted without a selected
+ * place: either the suggestion service failed (lookupFailed), or the text was already saved that
+ * way earlier (savedAsTyped).
+ */
+export const isTypedLocationAllowed = value =>
+  !!value &&
+  !value.selectedPlace &&
+  isNonEmptyString(value.search) &&
+  !!(value.lookupFailed || value.savedAsTyped);
+
+/**
+ * Requires a selected place, unless the typed text can be accepted as such.
+ */
+export const autocompletePlaceSelectedOrTyped = message => value =>
+  isTypedLocationAllowed(value) ? VALID : autocompletePlaceSelected(message)(value);
+
 export const bookingDateRequired = inValidDateMessage => value => {
   const dateIsValid = value && value.date instanceof Date;
   return !dateIsValid ? inValidDateMessage : VALID;

@@ -9,7 +9,12 @@ import { createSlug } from '../../../util/urlHelpers';
 import { NEGOTIATION_PROCESS_NAME } from '../../../transactions/transaction';
 import { displayPrice } from '../../../util/configHelpers';
 
-import { AvatarLarge, NamedLink, UserDisplayName } from '../../../components';
+import {
+  AvatarLarge,
+  NamedLink,
+  UserDisplayName,
+  KeepItOnRewaNotice,
+} from '../../../components';
 
 import { stateDataShape } from '../TransactionPage.stateData';
 import SendMessageForm from '../SendMessageForm/SendMessageForm';
@@ -386,6 +391,10 @@ export class TransactionPanelComponent extends Component {
               activityFeed={activityFeed}
               isConversation={isInquiryProcess}
             />
+            {/* Remind both parties to keep negotiated sales (and payment) on Rewa */}
+            {showSendMessageForm && stateData.processName === NEGOTIATION_PROCESS_NAME ? (
+              <KeepItOnRewaNotice className={css.keepItOnRewaNotice} />
+            ) : null}
             {showSendMessageForm ? (
               <SendMessageForm
                 formId={this.sendMessageFormName}
